@@ -83,7 +83,7 @@ Attributes:
 ---
  
 ## ERD
-[EventHive ERD]()
+[EventHive ERD](https://drive.google.com/file/d/1pSKtpnMDFgxK8KvdLmUKsgA-bqtVJtQF/view?usp=sharing)
  
 ---
  
