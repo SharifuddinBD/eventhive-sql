@@ -83,7 +83,7 @@ Attributes:
 ---
  
 ## ERD
-[EventHive ERD](https://drawsql.app/teams/sharif-uddinbd/diagrams/evenhivesql)
+[EventHive ERD](https://drawsql.app/teams/sharif-uddinbd/diagrams/eventhivesqlv2)
  
 ---
  
