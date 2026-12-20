@@ -1,49 +1,62 @@
-# EventHive Database
+# EventHive Event Booking System
 
-This is my database design for EventHive, an event booking system. Organizers
-create events and people book tickets for them. One booking can have more than
-one ticket. If a booking is cancelled, its seats go back to the event, but the
-booking stays in the history. The project is only the PostgreSQL database
-(no backend).
 
-## Tables
 
-- **users**: every account, with name, unique email, hashed password and a role.
-  The role is `attendee` by default, or `organizer`.
-- **events**: each event has a title, category, date and time, location, total
-  seats, available seats, ticket price and the organizer who runs it.
-- **bookings**: each booking has the event, the user who booked, number of
-  tickets, total price and a status (`confirmed` or `cancelled`).
+## Database Tables
 
-All three tables have a primary key called `id` and `created_at` / `updated_at`
-timestamps.
+### Users Table
+Stores the people who use EventHive.
 
-## Relationships
+Attributes:
+- id (Primary Key, auto-generated)
+- name (required)
+- email (Unique, required)
+- password (required, hashed)
+- role (attendee or organizer, default attendee)
+- created_at, updated_at
 
-- One user can organize many events, and each event has one organizer
-  (1:N and N:1). The foreign key is `events.organizer_id`.
-- One user can make many bookings, and each booking belongs to one user
-  (1:N and N:1). The foreign key is `bookings.attendee_id`.
-- One event can receive many bookings, and each booking is for one event
-  (1:N and N:1). The foreign key is `bookings.event_id`.
+---
 
-Users and events also have a many-to-many (M:N) relationship, because a user can
-attend many events and an event can have many attendees. This is handled by the
-`bookings` table, which sits between them. The organizer relationship is separate.
+### Events Table
+Stores the events that organizers create.
 
-The ERD is submitted as a separate link.
+Attributes:
+- id (Primary Key, auto-generated)
+- title (required, not unique because different events can share a title)
+- description (required)
+- category (required)
+- date (required, date and time of the event)
+- location (required)
+- total_seats (greater than 0)
+- available_seats (between 0 and total_seats)
+- price (0 or more, two decimal places)
+- organizer_id (Foreign Key referencing Users)
+- created_at, updated_at
 
-## Rules I used in the design
+---
 
-- `total_seats` must be above 0, and `available_seats` must stay between 0 and `total_seats`.
-- `price` cannot be negative and has two decimal places. It can be 0 for free events.
-- A booking has at least 1 ticket. A user can book the same event more than once.
-- `total_price` is saved when the booking is made, so a later price change does not affect old bookings.
-- Cancelled bookings are not counted in ticket sales or revenue.
-- An organizer cannot book their own event.
-- `updated_at` changes automatically whenever a row is updated.
+### Bookings Table
+Stores every time a user books tickets for an event. It links users and events.
 
-## Queries
+Attributes:
+- id (Primary Key, auto-generated)
+- event_id (Foreign Key referencing Events)
+- attendee_id (Foreign Key referencing Users)
+- tickets_booked (at least 1)
+- total_price (0 or more, fixed at booking time)
+- status (confirmed or cancelled, default confirmed)
+- created_at, updated_at
 
-`queries.sql` has the four reports in order: booking history, events with no
-booking history, available tech events, and ticket sales and revenue.
+---
+
+## Table Relationships
+
+| Relationship | Forward | Reverse | Meaning |
+|---|:---:|:---:|---|
+| User → Events | 1:N | N:1 | A user (organizer) can run zero or more events. Each event has one organizer. |
+| User → Bookings | 1:N | N:1 | A user can make zero or more bookings. Each booking belongs to one user. |
+| Event → Bookings | 1:N | N:1 | An event can receive zero or more bookings. Each booking is for one event. |
+| Users ↔ Events | M:N | M:N | A user can attend many events and an event can have many attendees. The bookings table sits in the middle and holds the extra data such as tickets, total price and status. |
+
+---
+
